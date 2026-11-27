@@ -22,7 +22,7 @@ def get_newlines(source: str) -> list[TokenInfo]:
     return get_tokens(source, token.NL, token.NEWLINE)
 
 
-@pytest.mark.skip()
+# @pytest.mark.skip()
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
@@ -38,7 +38,7 @@ def get_newlines(source: str) -> list[TokenInfo]:
             ],
         ),
         (
-            "let x = 1",
+            "let x = 1\n",
             [
                 (token.NAME, "let"),
                 (token.NAME, "x"),
@@ -57,6 +57,10 @@ def get_newlines(source: str) -> list[TokenInfo]:
     ],
 )
 def test_tokenize(source, expected):
+    for t in tokenize(source):
+        print(token.tok_name.get(t.type), t.string)
+
+
     assert [
         (t.type, t.string) for t in tokenize(source)
     ] == expected
