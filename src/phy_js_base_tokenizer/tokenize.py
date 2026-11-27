@@ -1,6 +1,7 @@
 import json
 import subprocess
 import token
+import shutil
 from collections.abc import Iterator
 from pathlib import Path
 from tokenize import TokenInfo
@@ -9,6 +10,14 @@ JS_ENTRY = Path(__file__).resolve().parent / '_js' / 'main.mjs'
 
 
 def tokenize(source: str) -> Iterator[TokenInfo]:
+    executable = shutil.which("node")
+
+    if executable is None:
+        raise RuntimeError(
+            "Node.js is required. "
+            "Please install Node.js and ensure it is in PATH."
+        )
+
     result = subprocess.run(
         ['node', str(JS_ENTRY)],
         input=source.encode('utf-8'),
