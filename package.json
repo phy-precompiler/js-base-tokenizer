@@ -15,6 +15,7 @@
   "type": "module",
   "scripts": {
     "start": "vpx src/js-tokenizer/main.ts",
+    "test": "vp test",
     "build": "vp pack",
     "format": "vp check --fix",
     "typecheck": "vp run typecheck"
