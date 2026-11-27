@@ -14,8 +14,7 @@
     "test": "tests"
   },
   "scripts": {
-    "start": "vpx src/js-tokenizer/index.ts",
-    "dev": "vpx --watch src/js-tokenizer/index.ts",
+    "start": "vpx src/js-tokenizer/main.ts",
     "build": "vp pack",
     "typecheck": "tsc --noEmit"
   },

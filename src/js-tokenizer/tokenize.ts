@@ -1,5 +1,5 @@
 import  { classify, type Position, type TokenInfo, type TokenKind } from "./tokinfo.js";
-import { tokenizer, tokTypes, type TokenType } from "acorn"
+import { tokenizer, tokTypes } from "acorn"
 
 export function* tokenize(
     source: string,
