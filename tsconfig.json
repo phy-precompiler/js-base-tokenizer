@@ -1,14 +1,14 @@
 {
-    "compilerOptions": {
-        "target": "ESNext",
-        "module": "NodeNext",
-        "moduleResolution": "NodeNext",
-        "lib": ["ESNext"],
-        "types": ["node"],
-        "strict": true,
-        "noEmit": true,
-        "verbatimModuleSyntax": true,
-        "skipLibCheck": true
-    },
-    "include": ["src/**/*.ts"]
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ESNext"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts"]
 }

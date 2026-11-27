@@ -4,16 +4,8 @@
     {
       "label": "Ruff fix",
       "type": "process",
-      "command": "poetry",
-      "args": [
-        "run",
-        "ruff",
-        "check",
-        "--fix-only",
-        "--no-unsafe-fixes",
-        "--show-fixes",
-        "."
-      ],
+      "command": "uv",
+      "args": ["run", "ruff", "check", "--fix-only", "--no-unsafe-fixes", "--show-fixes", "."],
       "options": {
         "cwd": "${workspaceFolder}"
       },
@@ -22,21 +14,14 @@
     {
       "label": "Ruff format",
       "type": "process",
-      "command": "poetry",
-      "args": [
-        "run",
-        "ruff",
-        "format",
-        "."
-      ],
+      "command": "uv",
+      "args": ["run", "ruff", "format", "."],
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "dependsOn": [
-        "Ruff fix"
-      ],
+      "dependsOn": ["Ruff fix"],
       "dependsOrder": "sequence",
-      "problemMatcher": [],
-    },
+      "problemMatcher": []
+    }
   ]
 }

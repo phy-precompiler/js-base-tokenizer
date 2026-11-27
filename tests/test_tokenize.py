@@ -1,13 +1,13 @@
 import token
+from tokenize import TokenInfo
 
 import pytest
 
-from tokenize import TokenInfo
 from phy_js_base_tokenizer.tokenize import tokenize
 
 
 def test_basic_tokens() -> None:
-    tokens = list(tokenize("const x = 123;"))
+    tokens = list(tokenize('const x = 123;'))
 
     assert [t.type for t in tokens] == [
         token.NAME,
@@ -19,16 +19,21 @@ def test_basic_tokens() -> None:
     ]
 
     assert [t.string for t in tokens] == [
-        "const", "x", "=", "123", ";", "",
+        'const',
+        'x',
+        '=',
+        '123',
+        ';',
+        '',
     ]
 
 
 def test_token_info() -> None:
-    source = "const x = 123;"
+    source = 'const x = 123;'
 
     assert next(tokenize(source)) == TokenInfo(
         type=token.NAME,
-        string="const",
+        string='const',
         start=(1, 0),
         end=(1, 5),
         line=source,
@@ -47,9 +52,9 @@ def test_unicode() -> None:
     )
 
 
-@pytest.mark.parametrize("newline", ["\n", "\r\n", "\r"])
+@pytest.mark.parametrize('newline', ['\n', '\r\n', '\r'])
 def test_newline(newline: str) -> None:
-    tokens = list(tokenize(f"x{newline}y"))
+    tokens = list(tokenize(f'x{newline}y'))
 
     assert tokens[1].type == token.NL
     assert tokens[1].string == newline
@@ -57,15 +62,15 @@ def test_newline(newline: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("source", "kind"),
+    ('source', 'kind'),
     [
-        ("const", token.NAME),
-        ("123", token.NUMBER),
-        ("123n", token.NUMBER),
+        ('const', token.NAME),
+        ('123', token.NUMBER),
+        ('123n', token.NUMBER),
         ('"hello"', token.STRING),
-        ("===", token.OP),
-        ("// hello", token.COMMENT),
-        ("/* hello */", token.COMMENT),
+        ('===', token.OP),
+        ('// hello', token.COMMENT),
+        ('/* hello */', token.COMMENT),
     ],
 )
 def test_token_kind(source: str, kind: int) -> None:

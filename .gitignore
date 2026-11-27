@@ -15,4 +15,4 @@ pnpm-lock.yaml
 tests/output/
 
 tmp/
-src/*/_js
+src/**/_js

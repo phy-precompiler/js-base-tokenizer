@@ -7,12 +7,12 @@ src = ["src", "tests"]
 
 [lint]
 select = [
-    "I",     # import sort
-    "F401",  # remove unused-import
+  "I", # import sort
+  "F401", # remove unused-import
 ]
 
 extend-select = [
-    "E501",  # line-too-long
+  "E501", # line-too-long
 ]
 
 [lint.isort]

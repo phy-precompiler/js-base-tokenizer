@@ -10,9 +10,7 @@
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
-      "args": [
-        "-s",
-      ],
+      "args": ["-s"]
     },
     // linter
     {
@@ -20,9 +18,7 @@
       "type": "debugpy",
       "request": "launch",
       "module": "pylint",
-      "args": [
-        ".",
-      ]
-    },
+      "args": ["."]
+    }
   ]
 }
