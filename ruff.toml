@@ -1,0 +1,23 @@
+# ruff format rules
+
+line-length = 96
+respect-gitignore = true
+
+src = ["src", "tests"]
+
+[lint]
+select = [
+    "I",     # import sort
+    "F401",  # remove unused-import
+]
+
+extend-select = [
+    "E501",  # line-too-long
+]
+
+[lint.isort]
+order-by-type = false
+
+[format]
+quote-style = "single"
+indent-style = "space"
