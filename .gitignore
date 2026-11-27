@@ -9,6 +9,9 @@ uv.lock
 .python-version
 .tool-versions
 
+node_modules/
+pnpm-lock.yaml
+
 tests/output/
 
 tmp/

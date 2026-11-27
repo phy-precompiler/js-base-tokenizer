@@ -1,0 +1,30 @@
+{
+  "name": "js-tokenizer",
+  "version": "1.0.0",
+  "description": "",
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/alfred-du/phy-js-base-tokenizer.git"
+  },
+  "license": "ISC",
+  "author": "alfred-du",
+  "type": "module",
+  "private": true,
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "vpx src/js-tokenizer/index.ts",
+    "dev": "vpx --watch src/js-tokenizer/index.ts",
+    "build": "vp pack",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vite-plus": "^1.8.0"
+  },
+  "dependencies": {
+    "acorn": "^8.19.0"
+  }
+}
