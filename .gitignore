@@ -1,27 +1,14 @@
 *.pyc
 __pycache__/
-.mypy_cache/
 .pytest_cache/
 
 .venv/
 dist/
-site/
-.tox/
+
 uv.lock
 .python-version
 .tool-versions
 
 tests/output/
-!tests/output/__init__.py
-!tests/output/demo_code.py
-!tests/output/generated_parser.py
-!tests/output/generated_models.py
 
 tmp/
-extern/
-!extern/about-extra-dir.md
-
-*.log
-*.ipynb
-
-.DS_Store
