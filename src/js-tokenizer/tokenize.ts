@@ -11,10 +11,8 @@ import  { type SourceLocation } from "@babel/types";
 
 /// typings
 export interface Token {
-    type: number;
+    type: string;
     value: unknown;
-    start: number;
-    end: number;
     loc: SourceLocation;
 }
 
@@ -24,12 +22,25 @@ export interface Token {
  */
 export function tokenize(
     source: string,
-    options: ParserOptions = {},
-) {
-    return parse(source, {
+    options: ParserOptions = {
+        plugins: ["typescript", "jsx"],
+    },
+): Token[] {
+    // babeljs `parse()` method return tokens with type as `ExportedTokenType`, which is an internal
+    // class instance. To simplify the token type and adapt to `phy` namespaced tok-type, a map from 
+    // `ExportedTokenType` to literal is needed.
+    const _expored_tokens = parse(source, {
         sourceType: "unambiguous",  // auto-detect commonjs or module
         attachComment: false,  // attach comment to corresponding ast; setting as false does not mean to ignore comments
         ...options,
         tokens: true,
     }).tokens!
+
+    return _expored_tokens.map(_token => {
+        return {
+            type: _token.type.label,
+            value: _token.value,
+            loc: _token.loc,
+        }
+    })
 }
