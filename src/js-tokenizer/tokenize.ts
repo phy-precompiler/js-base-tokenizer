@@ -143,7 +143,7 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
 
   // sort tokens
   const sorted_tokens = _tokens.sort((a, b) => {
-    const special_token_types = ["newline", "nl"];
+    const special_token_types = ["newline"];
 
     return (
       a.start.lineno - b.start.lineno ||
