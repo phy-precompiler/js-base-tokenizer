@@ -18,7 +18,11 @@ test.only("test-tokenize", () => {
   // const code_content = "/* hello\nworld */"; // comment block
   // const code_content = "#!/usr/bin/env node\nfoo();"; // shebang
   // const code_content = '"😀";'; // unicode
-  const code_content = "const 变量 = 123;"; // unicode
+  // const code_content = "const 变量 = 123;"; // unicode
+  // const code_content = '"😀😀😀";'; // unicode
+
+  // const code_content = "x;\ny;"; // multiple lines
+  const code_content = "x;\r\ny;"; // multiple lines
 
   // print all generated tokens
   for (const token of tokenize(code_content)) {
