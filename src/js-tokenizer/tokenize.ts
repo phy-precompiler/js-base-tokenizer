@@ -57,18 +57,31 @@ export function tokenize(
   }).tokens!;
 
   return _expored_tokens.map((_token) => {
+    const start_loc = _token.loc.start;
+    const end_loc = _token.loc.end;
+
+    // Javascript calculates column by code unit, not code point as python, so column offset
+    // should be re-calcuated. The `Array.from()` and `...` operator use code point for
+    // locating, which is hence used for such column re-calculation.
+    const col_offset = Array.from(
+      source_lines[start_loc.line - 1].slice(0, start_loc.column),
+    ).length;
+    const end_col_offset = Array.from(
+      source_lines[end_loc.line - 1].slice(0, end_loc.column),
+    ).length;
+
     return {
       type: _token.type.label,
       value: _token.value,
       start: {
-        lineno: _token.loc.start.line,
-        col_offset: _token.loc.start.column,
+        lineno: start_loc.line,
+        col_offset: col_offset,
       },
       end: {
-        lineno: _token.loc.end.line,
-        col_offset: _token.loc.end.column,
+        lineno: end_loc.line,
+        col_offset: end_col_offset,
       },
-      src_lines: source_lines.slice(_token.loc.start.line - 1, _token.loc.end.line),
+      src_lines: source_lines.slice(start_loc.line - 1, end_loc.line),
     };
   });
 }
