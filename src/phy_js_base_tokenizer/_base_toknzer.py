@@ -16,9 +16,6 @@ class JsBaseToknzer:
      + Lazy source inputs (which `readline` gives) will be concatencated until EOF for an
        entire source. This is essential for recognize real line segmentations.
      + It actually involves AST parser to recongnize certain tokens, not only lexer. 
-    
-    Since acronjs supports typescript & jsx as well, this plugin may also work for them. However, 
-    this function is not tested yet.
     """
 
     def generate_toks(self, str_readline: Callable[[], str]) -> TokGen:

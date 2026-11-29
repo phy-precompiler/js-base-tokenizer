@@ -47,7 +47,7 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
 
   // Parse js source. `acronjs` use an event driven tokenizing method to extract comment token &
   // ASI (Automatic Semicolon Insertion).
-  const tokens: Token[] = [];
+  const _tokens: Token[] = [];
 
   parse(source, {
     ecmaVersion: "latest",
@@ -72,7 +72,7 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
       ).length;
 
       // append token
-      tokens.push({
+      _tokens.push({
         type: _token.type.label,
         string: source.slice(_token.start, _token.end),
         start: {
@@ -96,12 +96,17 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
       const end_col_offset = Array.from(
         source_lines[end_loc!.line - 1].slice(0, end_loc!.column),
       ).length;
+      const comment_string = source.slice(start, end);
 
-      tokens.push({
-        type: is_block ? "CommentBlock" : "CommentLine",
+      _tokens.push({
+        type: is_block
+          ? "comment_block"
+          : start === 0 && comment_string.startsWith("#!")
+            ? "shebang"
+            : "comment_line",
         // REMINDER: callback argument `_text` excludes comment marks (//, /*, */),
         // hence it is not suitable for being directly used as token string.
-        string: source.slice(start, end),
+        string: comment_string,
         start: {
           lineno: start_loc!.line,
           col_offset: col_offset,
@@ -117,10 +122,10 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
     // automatic semicolon insertion (ASI), which is essential to build non-contexual token
     // types like python's `NL` & `NEWLINE`
     onInsertedSemicolon(_pos, loc) {
-      // adapt column offset  for unicode length
+      // adapt column offset for unicode length
       const col_offset = Array.from(source_lines[loc!.line - 1].slice(0, loc!.column)).length;
 
-      tokens.push({
+      _tokens.push({
         type: "newline", // new token type
         string: "",
         start: {
@@ -136,5 +141,18 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
     },
   });
 
-  return tokens;
+  // sort tokens
+  const sorted_tokens = _tokens.sort((a, b) => {
+    const special_token_types = ["newline", "nl"];
+
+    return (
+      a.start.lineno - b.start.lineno ||
+      a.start.col_offset - b.start.col_offset ||
+      a.end.lineno - b.end.lineno ||
+      a.end.col_offset - b.end.col_offset ||
+      Number(special_token_types.includes(b.type)) - Number(special_token_types.includes(a.type))
+    );
+  });
+
+  return sorted_tokens;
 }
