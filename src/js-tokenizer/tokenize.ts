@@ -1,18 +1,16 @@
-/** Use babeljs parser to tokenize javascript code.
+/** Use acronjs parser to tokenize javascript code.
  *
- * Babeljs DOES NOT expose its internal tokenizer / scanner for it is tightly coupled with the
- * parser. On this other hand, some advanced lexing feature, for example, logical segementation,
- * can only be achieved by involving parser.
+ * `acronjs` exposes its internal tokenizer / scanner, however, some advanced lexing feature,
+ * for example, logical segementation, can only be achieved by involving parser.
  */
 
 /// imports
-import { parse, type ParserOptions } from "@babel/parser";
-import { type SourceLocation } from "@babel/types";
+import { parse, type Options } from "acorn";
 
 /// typings
 export interface Token {
   type: string;
-  value: unknown;
+  string: unknown;
   start: { lineno: number; col_offset: number };
   end: { lineno: number; col_offset: number };
   src_lines: string[];
@@ -41,57 +39,102 @@ export function split_lines(source: string, keepends: boolean = false): string[]
 }
 
 /**
- * Tokenize javascript source code, and return native tokens defined by `babeljs`.
+ * Tokenize javascript source code, and return tokens defined by `acronjs`.
  */
-export function tokenize(
-  source: string,
-  options: ParserOptions = {
-    plugins: ["typescript", "jsx"],
-  },
-): Token[] {
+export function tokenize(source: string, options: Partial<Options> = {}): Token[] {
   // to keep source lines within token, split source by end marks
   const source_lines = split_lines(source);
 
-  // babeljs `parse()` method return tokens with type as `ExportedTokenType`, which is an internal
-  // class instance. To simplify the token type and adapt to `phy` namespaced tok-type, a map from
-  // `ExportedTokenType` to literal is needed.
-  const _expored_tokens = parse(source, {
-    sourceType: "unambiguous", // auto-detect commonjs or module
-    attachComment: false, // attach comment to corresponding ast; setting as false does not mean to ignore comments
+  // Parse js source. `acronjs` use an event driven tokenizing method to extract comment token &
+  // ASI (Automatic Semicolon Insertion).
+  const tokens: Token[] = [];
+
+  parse(source, {
+    ecmaVersion: "latest",
+    sourceType: "module",
+    allowHashBang: true,
     ...options,
-    tokens: true,
-  }).tokens!;
+    locations: true, // set as true, or only global offset is given
 
-  return _expored_tokens.map((_token) => {
-    const start_loc = _token.loc.start;
-    const end_loc = _token.loc.end;
+    // ordinary tokens
+    onToken(_token) {
+      const start_loc = _token.loc!.start;
+      const end_loc = _token.loc!.end;
 
-    // Javascript calculates column by code unit, not code point as python, so column offset
-    // should be re-calcuated. The `Array.from()` and `...` operator use code point for
-    // locating, which is hence used for such column re-calculation.
-    const col_offset = Array.from(
-      source_lines[start_loc.line - 1].slice(0, start_loc.column),
-    ).length;
-    const end_col_offset = Array.from(
-      source_lines[end_loc.line - 1].slice(0, end_loc.column),
-    ).length;
+      // Javascript calculates column by code unit, not code point as python, so column offset
+      // should be re-calcuated. The `Array.from()` and `...` operator use code point for
+      // locating, which is hence used for such column re-calculation.
+      const col_offset = Array.from(
+        source_lines[start_loc.line - 1].slice(0, start_loc.column),
+      ).length;
+      const end_col_offset = Array.from(
+        source_lines[end_loc.line - 1].slice(0, end_loc.column),
+      ).length;
 
-    // Type value of `ExportedTokenType` differs: comment tokens (`CommentLine` & `CommentBlock`)
-    // use string literal instead of an object with `label` field as type.
-    const token_type = _token.type.label ?? _token.type;
+      // append token
+      tokens.push({
+        type: _token.type.label,
+        string: source.slice(_token.start, _token.end),
+        start: {
+          lineno: start_loc.line,
+          col_offset: col_offset,
+        },
+        end: {
+          lineno: end_loc.line,
+          col_offset: end_col_offset,
+        },
+        src_lines: source_lines.slice(start_loc.line - 1, end_loc.line),
+      });
+    },
 
-    return {
-      type: token_type,
-      value: _token.value,
-      start: {
-        lineno: start_loc.line,
-        col_offset: col_offset,
-      },
-      end: {
-        lineno: end_loc.line,
-        col_offset: end_col_offset,
-      },
-      src_lines: source_lines.slice(start_loc.line - 1, end_loc.line),
-    };
+    // comments
+    onComment(is_block, _text, start, end, start_loc, end_loc) {
+      // adapt column offset for unicode length
+      const col_offset = Array.from(
+        source_lines[start_loc!.line - 1].slice(0, start_loc!.column),
+      ).length;
+      const end_col_offset = Array.from(
+        source_lines[end_loc!.line - 1].slice(0, end_loc!.column),
+      ).length;
+
+      tokens.push({
+        type: is_block ? "CommentBlock" : "CommentLine",
+        // REMINDER: callback argument `_text` excludes comment marks (//, /*, */),
+        // hence it is not suitable for being directly used as token string.
+        string: source.slice(start, end),
+        start: {
+          lineno: start_loc!.line,
+          col_offset: col_offset,
+        },
+        end: {
+          lineno: end_loc!.line,
+          col_offset: end_col_offset,
+        },
+        src_lines: source_lines.slice(start_loc!.line - 1, end_loc!.line),
+      });
+    },
+
+    // automatic semicolon insertion (ASI), which is essential to build non-contexual token
+    // types like python's `NL` & `NEWLINE`
+    onInsertedSemicolon(_pos, loc) {
+      // adapt column offset  for unicode length
+      const col_offset = Array.from(source_lines[loc!.line - 1].slice(0, loc!.column)).length;
+
+      tokens.push({
+        type: "newline", // new token type
+        string: "",
+        start: {
+          lineno: loc!.line,
+          col_offset: col_offset,
+        },
+        end: {
+          lineno: loc!.line,
+          col_offset: col_offset,
+        },
+        src_lines: source_lines.slice(loc!.line - 1, loc!.line),
+      });
+    },
   });
+
+  return tokens;
 }

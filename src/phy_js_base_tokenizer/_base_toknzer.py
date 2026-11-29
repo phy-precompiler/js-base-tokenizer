@@ -9,7 +9,7 @@ from phy_js_base_tokenizer._compat import TokGen
 
 
 class JsBaseToknzer:
-    """ This base tokenizer delegates lexing work to `babeljs`. Since babeljs is a nodejs 
+    """ This base tokenizer delegates lexing work to `acronjs`. Since acronjs is a nodejs 
     library, a bridge based on subprocess is used to share data.
 
     Performance is not the primary consideration for this plugin yet: 
@@ -17,7 +17,7 @@ class JsBaseToknzer:
        entire source. This is essential for recognize real line segmentations.
      + It actually involves AST parser to recongnize certain tokens, not only lexer. 
     
-    Since babeljs supports typescript & jsx as well, this plugin may also work for them. However, 
+    Since acronjs supports typescript & jsx as well, this plugin may also work for them. However, 
     this function is not tested yet.
     """
 
