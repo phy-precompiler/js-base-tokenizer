@@ -22,11 +22,17 @@ export interface Token {
  * Split source lines, keep end marks.
  */
 export function split_lines(source: string, keepends: boolean = false): string[] {
+  // special case for empty string
+  if (source === "") {
+    return [""];
+  }
+
   // ECMAScript standard supports 4 line terminals: <LF>, <CR>, <LS>, <PS>
   const lines = keepends
     ? source.split(/(?<=\n)|(?<=\r)(?!\n)|(?<=[\u2028\u2029])/)
     : source.split(/\r\n|[\r\n\u2028\u2029]/);
 
+  // split_lines("a\n") = ["a\n"], not ["a\n", ""]
   if (lines.at(-1) === "") {
     lines.pop();
   }
@@ -70,8 +76,12 @@ export function tokenize(
       source_lines[end_loc.line - 1].slice(0, end_loc.column),
     ).length;
 
+    // Type value of `ExportedTokenType` differs: comment tokens (`CommentLine` & `CommentBlock`)
+    // use string literal instead of an object with `label` field as type.
+    const token_type = _token.type.label ?? _token.type;
+
     return {
-      type: _token.type.label,
+      type: token_type,
       value: _token.value,
       start: {
         lineno: start_loc.line,
