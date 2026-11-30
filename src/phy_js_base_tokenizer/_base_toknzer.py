@@ -38,6 +38,7 @@ class JavascriptsBaseToknzer:
     # class attributes
     _js_entry_file: Path = JS_ENTRY_FILE
     _std_tok_type_map: Dict[str, StdTokType] = {
+        'name': StdTokType.NAME,
         'num': StdTokType.NUMBER,
         'string': StdTokType.STRING,
         'newline': StdTokType.NEWLINE,
@@ -67,13 +68,20 @@ class JavascriptsBaseToknzer:
 
         self._nodejs_executable = nodejs_executable
 
-        # check npm & acornjs installed
+        # check npm & acornjs installed (either locally or globally)
         npm_executable = shutil.which('npm')
         acornjs_found = False
         if npm_executable is not None:
             acornjs_found = (
                 subprocess.run(
                     [npm_executable, 'list', '-g', 'acorn', '--depth=0'],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                ).returncode
+                == 0
+            ) or (
+                subprocess.run(
+                    [npm_executable, 'list', 'acorn', '--depth=0'],
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
                 ).returncode
