@@ -25,7 +25,9 @@ test.only("test-tokenize", () => {
   // const code_content = "x;\r\ny;"; // multiple lines
   // const code_content = "x = y\nz = w;"; // implicit new line
   // const code_content = "class SomeCls { #privateMember; }"; // private id
-  const code_content = "const str = `hello ${someone}`"; // template
+  // const code_content = "const str = `hello ${someone}`"; // template
+
+  const code_content = "const str = @;`"; // invalid
 
   // print all generated tokens
   for (const token of tokenize(code_content)) {

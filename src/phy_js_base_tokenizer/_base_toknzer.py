@@ -90,7 +90,8 @@ class JavascriptsBaseToknzer:
 
         if not acornjs_found:
             raise RuntimeError(
-                'acronjs is required. Please install it globally via `npm install -g acron`.'
+                'acronjs is required. Please install it globally via `npm install -g acron` '
+                'or locally via `npm install acron`.'
             )
 
     def generate_toks(self, str_readline: Callable[[], str]) -> TokGen:
@@ -101,10 +102,29 @@ class JavascriptsBaseToknzer:
         # run node script and outputs to stdout
         _json_lines_result = subprocess.run(
             ['node', str(self._js_entry_file)],
-            input=entire_content.encode('utf-8'),
+            input=entire_content,
             capture_output=True,
-            check=True,
+            encoding="utf-8",
         )
+
+        # catch stderr for js syntax error
+        if _json_lines_result.returncode != 0:
+            try:
+                error = json.loads(_json_lines_result.stderr)
+            except json.JSONDecodeError:
+                print(_json_lines_result.stderr)
+
+                raise RuntimeError(_json_lines_result.stderr)
+
+            raise SyntaxError(
+                error["message"],
+                (
+                    "<javascript>",
+                    error["loc"]["line"],
+                    error["loc"]["column"] + 1,
+                    None,
+                ),
+            )
 
         # parse json lines of stdout to `phy` tokinfo
         for line in _json_lines_result.stdout.decode('utf-8').split('\n'):
