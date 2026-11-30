@@ -8,9 +8,8 @@ import token as builtin_token
 from pathlib import Path
 from typing import Callable
 
-from phy_js_base_tokenizer._compat import StdTokType, TokGen, TokInfo
-
 # local imports
+from phy_js_base_tokenizer._compat import StdTokType, TokGen, TokInfo
 from phy_js_base_tokenizer._meta import FOREIGN_JS_NAMESPACE
 from phy_js_base_tokenizer._tok import (
     INVALID_TEMPLATE,
@@ -22,7 +21,7 @@ from phy_js_base_tokenizer._tok import (
 )
 
 # constants
-JS_ENTRY = Path(__file__).resolve().parent / '_js' / 'main.mjs'
+JS_ENTRY_FILE = Path(__file__).resolve().parent / '_js' / 'main.mjs'
 
 
 class JavascriptsBaseToknzer:
@@ -35,27 +34,56 @@ class JavascriptsBaseToknzer:
      + It actually involves AST parser to recongnize certain tokens, not only lexer.
     """
 
+    # class attributes
+    _js_entry_file: Path = JS_ENTRY_FILE
+
+    # instance attributes
+    _nodejs_executable: str
+
+    def __init__(self):
+        """check node runtime & necessary packages"""
+        # check nodejs executable
+        nodejs_executable = shutil.which('node')
+        if nodejs_executable is None:
+            raise RuntimeError(
+                'Node.js is required. Please install Node.js and ensure it is in PATH.'
+            )
+
+        self._nodejs_executable = nodejs_executable
+
+        # check npm & acornjs installed
+        npm_executable = shutil.which('npm')
+        acornjs_found = False
+        if npm_executable is not None:
+            acornjs_found = (
+                subprocess.run(
+                    [npm_executable, 'list', '-g', 'acorn', '--depth=0'],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                ).returncode
+                == 0
+            )
+
+        if not acornjs_found:
+            raise RuntimeError(
+                'acronjs is required. Please install it globally via `npm install -g acron`.'
+            )
+
     def generate_toks(self, str_readline: Callable[[], str]) -> TokGen:
         """tokenize readline callable that return str"""
         # read all lines; some complex lexing work involves parser that relies on full code
         entire_content = ''.join(iter(str_readline, ''))
 
-        # check nodejs executable
-        nodejs_runtime = shutil.which('node')
-        if nodejs_runtime is None:
-            raise RuntimeError(
-                'Node.js is required. Please install Node.js and ensure it is in PATH.'
-            )
-
-        # run
-        _result = subprocess.run(
-            ['node', str(JS_ENTRY)],
+        # run node script and outputs to stdout
+        _json_lines_result = subprocess.run(
+            ['node', str(self._js_entry_file)],
             input=entire_content.encode('utf-8'),
             capture_output=True,
             check=True,
         )
 
-        for line in _result.stdout.decode('utf-8').split('\n'):
+        # parse json lines of stdout to `phy` tokinfo
+        for line in _json_lines_result.stdout.decode('utf-8').split('\n'):
             if not line:
                 continue
 
@@ -63,13 +91,14 @@ class JavascriptsBaseToknzer:
 
             _token_type = _row_token['type']
             _line = ''.join(_row_token['src_lines'])
-            _string = _row_token['string']
+            _token_string = _row_token['string']
             _start = tuple(_row_token['start'].values())
             _end = tuple(_row_token['end'].values())
 
             if _token_type in OP_LITERALS:
                 yield TokInfo.new_op(
-                    op_literal=_token_type,
+                    # DO NOT use `_token_type`, in case for union op literal like '++/--'
+                    op_literal=_token_string,  
                     start=_start,
                     end=_end,
                     line=_line,
@@ -78,7 +107,7 @@ class JavascriptsBaseToknzer:
             elif _token_type in KEYWORD_LITERALS:
                 yield TokInfo(
                     type=builtin_token.NAME,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -88,7 +117,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'num':
                 yield TokInfo(
                     type=builtin_token.NUMBER,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -98,7 +127,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'string':
                 yield TokInfo(
                     type=builtin_token.STRING,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -108,7 +137,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'newline':
                 yield TokInfo(
                     type=builtin_token.NEWLINE,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -118,7 +147,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'eof':
                 yield TokInfo(
                     type=builtin_token.ENDMARKER,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -128,7 +157,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'regexp':
                 yield TokInfo(
                     type=None,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -139,7 +168,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'template':
                 yield TokInfo(
                     type=None,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -150,7 +179,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'invalidTemplate':
                 yield TokInfo(
                     type=None,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
@@ -161,7 +190,7 @@ class JavascriptsBaseToknzer:
             elif _token_type == 'privateId':
                 yield TokInfo(
                     type=None,
-                    string=_string,
+                    string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,

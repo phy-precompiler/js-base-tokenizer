@@ -3,7 +3,6 @@ import token
 from tokenize import TokenInfo
 
 import pytest
-from phy_js_base_tokenizer._base_toknzer import JavascriptsBaseToknzer
 
 
 def get_tokens(
