@@ -10,7 +10,7 @@ import { tokenize } from "../src/js-tokenizer/tokenize.ts";
  * test tokenizing
  */
 test.only("test-tokenize", () => {
-  const code_content = "const x = 123;";
+  // const code_content = "const x = 123;";
   // const code_content = "";
   // const code_content = "const x = 123n;";  // bigint
   // const code_content = "const x = /abc/g;";  // regexp
@@ -24,6 +24,8 @@ test.only("test-tokenize", () => {
   // const code_content = "x;\ny;"; // multiple lines
   // const code_content = "x;\r\ny;"; // multiple lines
   // const code_content = "x = y\nz = w;"; // implicit new line
+  // const code_content = "class SomeCls { #privateMember; }"; // private id
+  const code_content = "const str = `hello ${someone}`"; // template
 
   // print all generated tokens
   for (const token of tokenize(code_content)) {
