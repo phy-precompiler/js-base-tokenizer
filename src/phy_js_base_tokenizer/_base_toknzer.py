@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import token as builtin_token
 from pathlib import Path
-from typing import Dict, Callable
+from typing import Callable, Dict
 
 # local imports
 from phy_js_base_tokenizer._compat import StdTokType, TokGen, TokInfo
@@ -16,8 +16,8 @@ from phy_js_base_tokenizer._tok import (
     KEYWORD_LITERALS,
     OP_LITERALS,
     PRIVATE_ID,
-    SHEBANG,
     REGEXP,
+    SHEBANG,
     TEMPLATE,
 )
 

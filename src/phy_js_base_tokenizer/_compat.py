@@ -248,14 +248,14 @@ class TokInfo:
 
     @classmethod
     def new_std(
-        cls, 
-        ns_type: StdTokType, 
+        cls,
+        ns_type: StdTokType,
         string: str,
-        start: Tuple[int, int], 
+        start: Tuple[int, int],
         end: Tuple[int, int],
         line: str,
     ) -> 'TokInfo':
-        """ This is a convenient constructor to create new std token without manually pass corresponding 
+        """This is a convenient constructor to create new std token without manually pass corresponding
         builtin token int value.
         """
         return TokInfo(
