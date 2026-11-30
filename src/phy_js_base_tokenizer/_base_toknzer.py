@@ -127,7 +127,7 @@ class JavascriptsBaseToknzer:
             )
 
         # parse json lines of stdout to `phy` tokinfo
-        for line in _json_lines_result.stdout.decode('utf-8').split('\n'):
+        for line in _json_lines_result.stdout.split('\n'):
             if not line:
                 continue
 

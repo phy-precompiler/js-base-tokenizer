@@ -188,7 +188,7 @@ class NamespacedTokType:
         return self._is_curly_bracket_escaped
 
 
-@dataclass(frozen=True, slots=True, repr=False)
+@dataclass(frozen=True, slots=True)
 class TokInfo:
     """Counterpart of `phy` to builtin `tokenize.TokenInfo` type.
 

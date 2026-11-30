@@ -1,15 +1,38 @@
 [project]
 name = "phy-js-base-tokenizer"
 version = "0.1.0"
-description = ""
+description = "Base tokenizer for phy project to tokenize javascript."
 authors = [{ name = "alfred-du", email = "ihearmywords@hotmail.com" }]
+license = { text = "MIT" }
 readme = "README.md"
-requires-python = ">=3.12"
-dependencies = ["polars>=2.2.0"]
+requires-python = ">=3.10, <4"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+dependencies = [
+]
+
+[project.urls]
+Homepage = "https://github.com/phy-precompiler/js-base-tokenzier"
+Repository = "https://github.com/phy-precompiler/js-base-tokenzier"
+Issues = "https://github.com/phy-precompiler/js-base-tokenzier/issues"
+
 
 [build-system]
 requires = ["uv_build>=0.10.4,<0.11"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["pylint>=4.0.2", "pytest>=8.3.5", "pytest-dependency>=0.6.0", "ruff>=0.16.8"]
+dev = [
+    "polars>=2.2.0",
+    "pylint>=4.0.2", 
+    "pytest-dependency>=0.6.0", 
+    "pytest>=8.3.5", 
+    "ruff>=0.16.8", 
+]
