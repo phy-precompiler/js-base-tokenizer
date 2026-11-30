@@ -1,4 +1,4 @@
-"""test javascript base tokenzier"""
+"""test javascript base tokenizer"""
 
 # imports
 from io import StringIO
