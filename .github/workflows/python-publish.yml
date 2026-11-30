@@ -30,7 +30,7 @@ jobs:
           run-install: true
 
       - name: Build JavaScript
-        run: vp build
+        run: vp pack
 
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0

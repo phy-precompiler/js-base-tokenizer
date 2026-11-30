@@ -1,6 +1,6 @@
 [project]
 name = "phy-js-base-tokenizer"
-version = "0.1.0rc2"
+version = "0.1.0rc3"
 description = "Base tokenizer for phy project to tokenize javascript."
 authors = [{ name = "alfred-du", email = "ihearmywords@hotmail.com" }]
 license = { text = "MIT" }
