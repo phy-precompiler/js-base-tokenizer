@@ -131,11 +131,11 @@ class StdTokType(Enum):
 
 @dataclass(frozen=True, slots=True, repr=False)
 class NamespacedTokType:
-    """ New token types that defined in `phy` plugins. 
+    """New token types that defined in `phy` plugins.
 
     Builtin token use integer as token value; however single integer may cause conflicts among
-    `phy` plugins, so a combine of namespace & scope-unique value is used instead; although this value can 
-    be integer like builtin token does, but a string value is more convenient when matching grammar 
+    `phy` plugins, so a combine of namespace & scope-unique value is used instead; although this value can
+    be integer like builtin token does, but a string value is more convenient when matching grammar
     defined rules (in grammar definition file, token type is referred with name, not integer value).
     """
 
@@ -153,11 +153,11 @@ class NamespacedTokType:
     _is_curly_bracket_escaped: bool = False
 
     def __repr__(self):
-        """ use double underscore to separate namespace & name """
+        """use double underscore to separate namespace & name"""
         return f'{self.namespace}__{self.name}'
-    
+
     def __eq__(self, other: Union['NamespacedTokType', Tuple[str, str]]):  # type: ignore[override]
-        """ overload `==` operator; plain tuple of namespace & name are supported """
+        """overload `==` operator; plain tuple of namespace & name are supported"""
         if isinstance(other, NamespacedTokType):
             return self.namespace == other.namespace and self.name == other.name
         elif isinstance(other, tuple) and len(other) == 2:
@@ -165,26 +165,26 @@ class NamespacedTokType:
         else:
             # DO NOT return False; return `NotImplemented` can make `==` operator commutative
             return NotImplemented
-        
+
     def __hash__(self):
         return hash((self.namespace, self.name))
-    
+
     # same boolean properties like standard token types; can be overrode in subclass
     def is_terminal(self) -> bool:
         return self._is_terminal
 
     def is_eof(self) -> bool:
         return self._is_eof
-    
+
     def is_whitespace(self) -> bool:
         return self._is_whitespace
 
     def is_string_lit(self) -> bool:
         return self._is_string_lit
-    
+
     # these boolean properties are for untokenizing
     def is_curly_bracket_escaped(self) -> bool:
-        """ whether curly bracket should be escaped """
+        """whether curly bracket should be escaped"""
         return self._is_curly_bracket_escaped
 
 

@@ -98,7 +98,7 @@ class JavascriptsBaseToknzer:
             if _token_type in OP_LITERALS:
                 yield TokInfo.new_op(
                     # DO NOT use `_token_type`, in case for union op literal like '++/--'
-                    op_literal=_token_string,  
+                    op_literal=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
