@@ -68,32 +68,6 @@ class JavascriptsBaseToknzer:
 
         self._nodejs_executable = nodejs_executable
 
-        # check npm & acornjs installed (either locally or globally)
-        npm_executable = shutil.which('npm')
-        acornjs_found = False
-        if npm_executable is not None:
-            acornjs_found = (
-                subprocess.run(
-                    [npm_executable, 'list', '-g', 'acorn', '--depth=0'],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                ).returncode
-                == 0
-            ) or (
-                subprocess.run(
-                    [npm_executable, 'list', 'acorn', '--depth=0'],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                ).returncode
-                == 0
-            )
-
-        if not acornjs_found:
-            raise RuntimeError(
-                'acronjs is required. Please install it globally via `npm install -g acron` '
-                'or locally via `npm install acron`.'
-            )
-
     def generate_toks(self, str_readline: Callable[[], str]) -> TokGen:
         """tokenize readline callable that return str"""
         # read all lines; some complex lexing work involves parser that relies on full code
