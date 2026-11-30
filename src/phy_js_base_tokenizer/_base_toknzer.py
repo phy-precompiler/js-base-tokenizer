@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import token as builtin_token
 from pathlib import Path
-from typing import Callable
+from typing import Dict, Callable
 
 # local imports
 from phy_js_base_tokenizer._compat import StdTokType, TokGen, TokInfo
@@ -16,6 +16,7 @@ from phy_js_base_tokenizer._tok import (
     KEYWORD_LITERALS,
     OP_LITERALS,
     PRIVATE_ID,
+    SHEBANG,
     REGEXP,
     TEMPLATE,
 )
@@ -36,6 +37,21 @@ class JavascriptsBaseToknzer:
 
     # class attributes
     _js_entry_file: Path = JS_ENTRY_FILE
+    _std_tok_type_map: Dict[str, StdTokType] = {
+        'num': StdTokType.NUMBER,
+        'string': StdTokType.STRING,
+        'newline': StdTokType.NEWLINE,
+        'eof': StdTokType.ENDMARKER,
+        'commentLine': StdTokType.COMMENT,
+        'commentBlock': StdTokType.COMMENT,
+    }
+    _ns_tok_type_map: Dict[str, StdTokType] = {
+        'regexp': REGEXP,
+        'template': TEMPLATE,
+        'invalidTemplate': INVALID_TEMPLATE,
+        'privateId': PRIVATE_ID,
+        'shebang': SHEBANG,
+    }
 
     # instance attributes
     _nodejs_executable: str
@@ -114,47 +130,16 @@ class JavascriptsBaseToknzer:
                     std_type=StdTokType.NAME,
                 )
 
-            elif _token_type == 'num':
-                yield TokInfo(
-                    type=builtin_token.NUMBER,
+            elif _token_type in self._std_tok_type_map:
+                yield TokInfo.new_std(
+                    ns_type=self._std_tok_type_map[_token_type],
                     string=_token_string,
                     start=_start,
                     end=_end,
                     line=_line,
-                    std_type=StdTokType.NUMBER,
                 )
 
-            elif _token_type == 'string':
-                yield TokInfo(
-                    type=builtin_token.STRING,
-                    string=_token_string,
-                    start=_start,
-                    end=_end,
-                    line=_line,
-                    std_type=StdTokType.STRING,
-                )
-
-            elif _token_type == 'newline':
-                yield TokInfo(
-                    type=builtin_token.NEWLINE,
-                    string=_token_string,
-                    start=_start,
-                    end=_end,
-                    line=_line,
-                    std_type=StdTokType.NEWLINE,
-                )
-
-            elif _token_type == 'eof':
-                yield TokInfo(
-                    type=builtin_token.ENDMARKER,
-                    string=_token_string,
-                    start=_start,
-                    end=_end,
-                    line=_line,
-                    std_type=StdTokType.ENDMARKER,
-                )
-
-            elif _token_type == 'regexp':
+            elif _token_type in self._ns_tok_type_map:
                 yield TokInfo(
                     type=None,
                     string=_token_string,
@@ -162,44 +147,11 @@ class JavascriptsBaseToknzer:
                     end=_end,
                     line=_line,
                     std_type=None,
-                    ns_type=REGEXP,
-                )
-
-            elif _token_type == 'template':
-                yield TokInfo(
-                    type=None,
-                    string=_token_string,
-                    start=_start,
-                    end=_end,
-                    line=_line,
-                    std_type=None,
-                    ns_type=TEMPLATE,
-                )
-
-            elif _token_type == 'invalidTemplate':
-                yield TokInfo(
-                    type=None,
-                    string=_token_string,
-                    start=_start,
-                    end=_end,
-                    line=_line,
-                    std_type=None,
-                    ns_type=INVALID_TEMPLATE,
-                )
-
-            elif _token_type == 'privateId':
-                yield TokInfo(
-                    type=None,
-                    string=_token_string,
-                    start=_start,
-                    end=_end,
-                    line=_line,
-                    std_type=None,
-                    ns_type=PRIVATE_ID,
+                    ns_type=self._ns_tok_type_map[_token_type],
                 )
 
             else:
-                raise NotImplementedError
+                raise NotImplementedError(f'unrecognized token type {_token_type}')
 
     class Meta:
         """meta internal class"""

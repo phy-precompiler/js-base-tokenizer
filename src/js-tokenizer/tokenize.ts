@@ -100,10 +100,10 @@ export function tokenize(source: string, options: Partial<Options> = {}): Token[
 
       _tokens.push({
         type: is_block
-          ? "comment_block"
+          ? "commentBlock"
           : start === 0 && comment_string.startsWith("#!")
             ? "shebang"
-            : "comment_line",
+            : "commentLine",
         // REMINDER: callback argument `_text` excludes comment marks (//, /*, */),
         // hence it is not suitable for being directly used as token string.
         string: comment_string,

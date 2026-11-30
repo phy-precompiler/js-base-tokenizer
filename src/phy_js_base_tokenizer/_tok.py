@@ -8,6 +8,8 @@ from phy_js_base_tokenizer._meta import FOREIGN_JS_NAMESPACE
 
 # `private_id` token type, which used in js for private member of class
 PRIVATE_ID = NamespacedTokType(namespace=FOREIGN_JS_NAMESPACE, name='PRIVATE_ID')
+
+SHEBANG = NamespacedTokType(namespace=FOREIGN_JS_NAMESPACE, name='SHEBANG')
 REGEXP = NamespacedTokType(namespace=FOREIGN_JS_NAMESPACE, name='REGEXP', _is_string_lit=True)
 TEMPLATE = NamespacedTokType(
     namespace=FOREIGN_JS_NAMESPACE, name='TEMPLATE', _is_string_lit=True

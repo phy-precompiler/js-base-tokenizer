@@ -246,6 +246,27 @@ class TokInfo:
             ns_type=StdTokType.OP,
         )
 
+    @classmethod
+    def new_std(
+        cls, 
+        ns_type: StdTokType, 
+        string: str,
+        start: Tuple[int, int], 
+        end: Tuple[int, int],
+        line: str,
+    ) -> 'TokInfo':
+        """ This is a convenient constructor to create new std token without manually pass corresponding 
+        builtin token int value.
+        """
+        return TokInfo(
+            type=getattr(builtin_token, ns_type.name, None),
+            string=string,
+            start=start,
+            end=end,
+            line=line,
+            ns_type=ns_type,
+        )
+
 
 # generator that yields `phy` tokeninfo
 TokGen = Generator[TokInfo, None, None]
